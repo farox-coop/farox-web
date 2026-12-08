@@ -104,6 +104,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       packages: read
+    # Serialize deploys: overlapping runs could otherwise remove each other's freshly pulled image.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - name: Deploy to Lightsail
         env:
@@ -211,4 +215,19 @@ jobs:
 
             exit 1
           fi
+
+          # Keep only current and previous farox-web images; older pulls are re-fetchable from ghcr.
+          # Never fail the job here: cleanup runs after a successful deploy.
+          {
+            docker images --format '{{.Repository}}:{{.Tag}}' ghcr.io/farox-coop/farox-web \
+              | while IFS= read -r ref; do
+                  if [ "$ref" != "$IMAGE_REF" ] && [ "$ref" != "$previous_image" ]; then
+                    docker rmi "$ref" >/dev/null 2>&1 || true
+                  fi
+                done
+          } || true
+
+          # Missing Captcha compose builds leave dangling layers; prune cache older than a week.
+          docker image prune -f >/dev/null 2>&1 || true
+          docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
           EOF

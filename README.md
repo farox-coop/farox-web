@@ -35,6 +35,8 @@ Cada push a `main` ejecuta los checks, compila la aplicación en GitHub Actions,
 
 La instancia conserva la configuración de runtime en `/var/www/farox-web/.env`. El workflow usa un token temporal de GitHub Actions para descargar la imagen privada. Si `NEXT_PUBLIC_MISSING_CAPTCHA_SITE_KEY` difiere del valor por defecto de `global.ts`, configurá ese valor como variable de Actions con el mismo nombre para incluirlo en el build.
 
+Tras cada deploy exitoso el workflow conserva solo la imagen actual y la anterior (para rollback) y purga capas colgantes y cache de build de más de 7 días.
+
 ### Verificar y formatear el código
 ```bash
 make test-all     # formatea-check + lint + test

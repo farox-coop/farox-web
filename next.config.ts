@@ -7,6 +7,12 @@ const withNextIntl = createNextIntlPlugin()
 const nextConfig: NextConfig = {
   output: "standalone",
 
+  // Next 16 writes AGENTS.md during dev; disable both managed blocks.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+
   images: {
     remotePatterns: [new URL("https://farox.coop/**")],
   },

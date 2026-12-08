@@ -140,7 +140,7 @@ export default function BlogList() {
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-16 max-w-screen-desktop mx-auto z-40">
-        {postsToShow.map((post) => (
+        {postsToShow.map((post, index) => (
           <Link href={`/${locale}/blog/${post.slug}`} key={post.slug}>
             <article className="bg-[#f1f1f1] overflow-hidden hover:shadow-lg transition-shadow duration-300 w-[344px] desktop:w-[454px] flex flex-col justify-between relative fill-primary hover:fill-secondary">
               {post.url_img && (
@@ -149,6 +149,8 @@ export default function BlogList() {
                     src={post.url_img}
                     alt={post.title}
                     fill
+                    loading={index === 0 ? "eager" : undefined}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     sizes="(max-width: 767px) 344px, (max-width: 1365px) 344px, 454px"
                     className="object-cover"
                   />
